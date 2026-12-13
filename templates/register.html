@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}Create Account | JobMatch{% endblock %}
+
+{% block content %}
+<section class="auth-wrap">
+    <div class="auth-card">
+        <h1>Create your account</h1>
+        <p class="auth-sub">Start your journey towards your dream career.</p>
+
+        <form method="POST" novalidate>
+            {% csrf_token %}
+            {% include "partials/form_fields.html" %}
+            <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+        </form>
+
+        <div class="auth-footer">
+            Already have an account? <a href="{% url 'login' %}">Login</a>
+        </div>
+        <div class="auth-switch">
+            Hiring? <a href="{% url 'company_register' %}">Register your company</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

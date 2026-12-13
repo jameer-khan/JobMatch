@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Saved Jobs | JobMatch{% endblock %}
+
+{% block content %}
+<section class="page-wrap">
+    <div class="container">
+        <div class="section-heading">
+            <h2>Saved jobs</h2>
+            <p>Your shortlist of opportunities.</p>
+        </div>
+
+        <div class="job-list">
+            {% for saved in saved_jobs %}
+                <article class="job-card">
+                    <div class="job-card-heading">
+                        <h3>{{ saved.job.title }}</h3>
+                        <p class="job-company">{% if saved.job.company %}{{ saved.job.company.company_name }}{% else %}JobMatch listing{% endif %}</p>
+                    </div>
+                    <div class="job-meta">
+                        <span class="chip">&#128205; {{ saved.job.location }}</span>
+                        <span class="chip">&#127891; {{ saved.job.qualification }}</span>
+                        <span class="chip">&#128188; {{ saved.job.experience }} yr{{ saved.job.experience|pluralize }} exp.</span>
+                    </div>
+                    <div class="skill-list">
+                        {% for skill in saved.job.skill_list %}<span class="skill-tag">{{ skill }}</span>{% endfor %}
+                    </div>
+                    <p class="muted">Saved on {{ saved.saved_at|date:"d M Y" }}</p>
+
+                    <div class="job-actions">
+                        <form method="POST" action="{% url 'apply_job' saved.job.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-primary">Apply Now</button>
+                        </form>
+                        <form method="POST" action="{% url 'remove_saved_job' saved.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outline">Remove</button>
+                        </form>
+                    </div>
+                </article>
+            {% empty %}
+                <div class="empty-state">
+                    <h3>No saved jobs yet</h3>
+                    <p>Explore your recommendations and save the ones you like.</p>
+                    <a href="{% url 'recommend_jobs' %}" class="btn btn-primary">Explore Jobs</a>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

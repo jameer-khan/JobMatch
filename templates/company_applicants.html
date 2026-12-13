@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Applicants - {{ job.title }} | JobMatch{% endblock %}
+
+{% block content %}
+<section class="page-wrap">
+    <div class="container">
+
+        <div class="dash-header">
+            <div>
+                <h1>Applicants</h1>
+                <p class="muted">{{ job.title }} &middot; {{ job.location }} &middot; {{ rows|length }} applicant{{ rows|length|pluralize }}</p>
+            </div>
+            <a href="{% url 'company_dashboard' %}" class="btn btn-outline">&larr; Back to dashboard</a>
+        </div>
+
+        <div class="panel">
+            {% if rows %}
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Candidate</th>
+                                <th>Skills</th>
+                                <th>Qualification</th>
+                                <th>Experience</th>
+                                <th>Match</th>
+                                <th>Applied</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in rows %}
+                                <tr>
+                                    <td data-label="Candidate">
+                                        <strong>{% if row.profile %}{{ row.profile.name }}{% else %}{{ row.application.user.username }}{% endif %}</strong>
+                                        {% if row.profile %}<br><span class="muted">{{ row.profile.preferred_role }}</span>{% endif %}
+                                    </td>
+                                    <td data-label="Skills">{% if row.profile %}{{ row.profile.skills }}{% else %}<span class="muted">No profile</span>{% endif %}</td>
+                                    <td data-label="Qualification">{% if row.profile %}{{ row.profile.qualification }}{% else %}-{% endif %}</td>
+                                    <td data-label="Experience">{% if row.profile %}{{ row.profile.experience }} yr{{ row.profile.experience|pluralize }}{% else %}-{% endif %}</td>
+                                    <td data-label="Match">{% if row.match is not None %}<strong>{{ row.match }}%</strong>{% else %}-{% endif %}</td>
+                                    <td data-label="Applied">{{ row.application.applied_at|date:"d M Y" }}</td>
+                                    <td data-label="Status">
+                                        <form method="POST" action="{% url 'company_update_application' row.application.id %}" class="status-form">
+                                            {% csrf_token %}
+                                            <select name="status" aria-label="Application status">
+                                                {% for value, label in status_choices %}
+                                                    <option value="{{ value }}" {% if value == row.application.status %}selected{% endif %}>{{ label }}</option>
+                                                {% endfor %}
+                                            </select>
+                                            <button type="submit" class="btn btn-outline btn-sm">Update</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-state flat">
+                    <h3>No applicants yet</h3>
+                    <p>Candidates who apply to this job will appear here, ranked by match score.</p>
+                </div>
+            {% endif %}
+        </div>
+
+    </div>
+</section>
+{% endblock %}

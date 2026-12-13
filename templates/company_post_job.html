@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}Post a Job | JobMatch{% endblock %}
+
+{% block content %}
+<section class="page-wrap">
+    <div class="container-narrow">
+        <div class="panel">
+            <h1 class="panel-title">Post a new job</h1>
+
+            <form method="POST" novalidate>
+                {% csrf_token %}
+                {% include "partials/form_fields.html" %}
+                <button type="submit" class="btn btn-primary btn-block">Post Job</button>
+            </form>
+
+            <p class="auth-footer"><a href="{% url 'company_dashboard' %}">&larr; Back to dashboard</a></p>
+        </div>
+    </div>
+</section>
+{% endblock %}

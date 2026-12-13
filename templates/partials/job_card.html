@@ -1,0 +1,62 @@
+<article class="job-card">
+
+    <div class="job-card-heading">
+        <h3>{{ job.title }}</h3>
+        <p class="job-company">
+            {% if job.company %}{{ job.company.company_name }}{% else %}JobMatch listing{% endif %}
+        </p>
+    </div>
+
+    <div class="job-meta">
+        <span class="chip">&#128205; {{ job.location }}</span>
+        <span class="chip">&#127891; {{ job.qualification }}</span>
+        <span class="chip">&#128188; {{ job.experience }} yr{{ job.experience|pluralize }} exp.</span>
+    </div>
+
+    <div class="skill-list">
+        <span class="sr-only">Required skills:</span>
+        {% for skill in job.skill_list %}<span class="skill-tag">{{ skill }}</span>{% endfor %}
+    </div>
+
+    {% if job.match_percentage %}
+        <div class="match-container">
+            <div class="match-info">
+                <span>Match score</span>
+                <strong>{{ job.match_percentage }}%</strong>
+            </div>
+            <div class="progress-bar" role="progressbar" aria-valuenow="{{ job.match_percentage }}" aria-valuemin="0" aria-valuemax="100">
+                <div class="progress-fill {% if job.match_percentage >= 80 %}high{% elif job.match_percentage >= 50 %}mid{% endif %}"
+                     style="width: {{ job.match_percentage }}%"></div>
+            </div>
+        </div>
+    {% endif %}
+
+    <div class="job-actions">
+        {% if user.is_authenticated %}
+            {% if user.company %}
+                <span class="muted">Viewing as company account</span>
+            {% else %}
+                {% if job.id in saved_ids %}
+                    <span class="btn btn-outline btn-sm disabled">Saved</span>
+                {% else %}
+                    <form method="POST" action="{% url 'save_job' job.id %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                        <button type="submit" class="btn btn-outline">Save</button>
+                    </form>
+                {% endif %}
+
+                {% if job.id in applied_ids %}
+                    <span class="btn btn-primary disabled">Applied</span>
+                {% else %}
+                    <form method="POST" action="{% url 'apply_job' job.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-primary">Apply Now</button>
+                    </form>
+                {% endif %}
+            {% endif %}
+        {% else %}
+            <a href="{% url 'login' %}?next={{ request.path|urlencode }}" class="btn btn-primary">Login to Apply</a>
+        {% endif %}
+    </div>
+</article>

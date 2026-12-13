@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile | JobMatch{% endblock %}
+
+{% block content %}
+<section class="page-wrap">
+    <div class="container-narrow">
+        <div class="panel">
+            <h1 class="panel-title">Your job profile</h1>
+            <p class="muted panel-lead">We use this information to calculate your match score for every job.</p>
+
+            <form method="POST" novalidate>
+                {% csrf_token %}
+                {% include "partials/form_fields.html" %}
+                <button type="submit" class="btn btn-primary btn-block">Save Profile</button>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

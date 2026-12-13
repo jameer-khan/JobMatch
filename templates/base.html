@@ -1,0 +1,88 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}JobMatch | Job Recommendation Portal{% endblock %}</title>
+    <meta name="description" content="{% block meta_description %}JobMatch recommends jobs that match your skills, qualification and experience.{% endblock %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+<header class="navbar">
+    <div class="navbar-inner">
+        <a href="{% url 'home' %}" class="brand">
+            <span class="logo">JM</span>
+            <span class="brand-name">JobMatch</span>
+        </a>
+
+        <button class="menu-toggle" id="menuToggle" type="button"
+                aria-label="Toggle navigation" aria-expanded="false" aria-controls="navLinks">&#9776;</button>
+
+        <nav class="nav-links" id="navLinks" aria-label="Main navigation">
+            <a href="{% url 'home' %}">Home</a>
+
+            {% if user.is_authenticated %}
+                {% if user.company %}
+                    <a href="{% url 'company_dashboard' %}">Dashboard</a>
+                    <a href="{% url 'company_post_job' %}">Post Job</a>
+                    <a href="{% url 'company_profile' %}">Company Profile</a>
+                {% else %}
+                    <a href="{% url 'recommend_jobs' %}">Recommended</a>
+                    <a href="{% url 'saved_jobs' %}">Saved Jobs</a>
+                    <a href="{% url 'my_applications' %}">My Applications</a>
+                    <a href="{% url 'profile' %}">My Profile</a>
+                {% endif %}
+                <a href="{% url 'logout' %}" class="btn btn-outline btn-sm">Logout</a>
+            {% else %}
+                <a href="{% url 'login' %}">Job Seeker Login</a>
+                <a href="{% url 'company_login' %}">Company Login</a>
+                <a href="{% url 'register' %}" class="btn btn-outline btn-sm">Sign Up</a>
+                <a href="{% url 'company_register' %}" class="btn btn-primary btn-sm">Post a Job</a>
+            {% endif %}
+        </nav>
+    </div>
+</header>
+
+<main>
+    {% if messages %}
+        <div class="container messages" role="status">
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+    <div class="footer-inner">
+        <p>&copy; 2026 JobMatch. All rights reserved.</p>
+        <p>
+            <a href="{% url 'home' %}">Home</a>
+            <a href="{% url 'company_register' %}">For Employers</a>
+            <a href="{% url 'login' %}">Job Seekers</a>
+        </p>
+    </div>
+</footer>
+
+<script>
+(function () {
+    var toggle = document.getElementById("menuToggle");
+    var links = document.getElementById("navLinks");
+    if (!toggle || !links) { return; }
+
+    toggle.addEventListener("click", function () {
+        var open = links.classList.toggle("active");
+        toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+})();
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

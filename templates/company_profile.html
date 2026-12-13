@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}Company Profile | JobMatch{% endblock %}
+
+{% block content %}
+<section class="page-wrap">
+    <div class="container-narrow">
+        <div class="panel">
+            <h1 class="panel-title">Company profile</h1>
+            <p class="muted panel-lead">
+                Status: <span class="badge badge-{{ company.status }}">{{ company.get_status_display }}</span>
+            </p>
+
+            <form method="POST" novalidate>
+                {% csrf_token %}
+                {% include "partials/form_fields.html" %}
+                <button type="submit" class="btn btn-primary btn-block">Save Profile</button>
+            </form>
+
+            <p class="auth-footer"><a href="{% url 'company_dashboard' %}">&larr; Back to dashboard</a></p>
+        </div>
+    </div>
+</section>
+{% endblock %}

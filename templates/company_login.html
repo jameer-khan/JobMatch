@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Company Login | JobMatch{% endblock %}
+
+{% block content %}
+<section class="auth-wrap">
+    <div class="auth-card">
+        <h1>Company login</h1>
+        <p class="auth-sub">Manage your jobs and review applicants.</p>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="form-row">
+                <label for="id_username">Username</label>
+                <input type="text" id="id_username" name="username" placeholder="Enter username" autocomplete="username" required autofocus>
+            </div>
+
+            <div class="form-row">
+                <label for="id_password">Password</label>
+                <input type="password" id="id_password" name="password" placeholder="Enter password" autocomplete="current-password" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Login</button>
+        </form>
+
+        <div class="auth-footer">
+            No company account? <a href="{% url 'company_register' %}">Register your company</a>
+        </div>
+        <div class="auth-switch">
+            Job seeker? <a href="{% url 'login' %}">Login here</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

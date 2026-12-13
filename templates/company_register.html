@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}Company Registration | JobMatch{% endblock %}
+
+{% block content %}
+<section class="auth-wrap">
+    <div class="auth-card wide">
+        <h1>Register your company</h1>
+        <p class="auth-sub">Create an employer account. An admin reviews every company before it can post jobs.</p>
+
+        <form method="POST" novalidate>
+            {% csrf_token %}
+            {% include "partials/form_fields.html" %}
+            <button type="submit" class="btn btn-primary btn-block">Register Company</button>
+        </form>
+
+        <div class="auth-footer">
+            Already registered? <a href="{% url 'company_login' %}">Company login</a>
+        </div>
+        <div class="auth-switch">
+            Looking for a job? <a href="{% url 'register' %}">Create a job seeker account</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

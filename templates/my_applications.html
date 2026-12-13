@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}My Applications | JobMatch{% endblock %}
+
+{% block content %}
+<section class="page-wrap">
+    <div class="container">
+        <div class="section-heading">
+            <h2>My applications</h2>
+            <p>Track the status of every job you applied for.</p>
+        </div>
+
+        <div class="job-list">
+            {% for application in applications %}
+                <article class="job-card">
+                    <div class="job-card-heading">
+                        <h3>{{ application.job.title }}</h3>
+                        <p class="job-company">{% if application.job.company %}{{ application.job.company.company_name }}{% else %}JobMatch listing{% endif %}</p>
+                    </div>
+                    <div class="job-meta">
+                        <span class="chip">&#128205; {{ application.job.location }}</span>
+                        <span class="chip">&#127891; {{ application.job.qualification }}</span>
+                        <span class="chip">&#128188; {{ application.job.experience }} yr{{ application.job.experience|pluralize }} exp.</span>
+                    </div>
+                    <div class="skill-list">
+                        {% for skill in application.job.skill_list %}<span class="skill-tag">{{ skill }}</span>{% endfor %}
+                    </div>
+                    <div class="match-info">
+                        <span>Applied {{ application.applied_at|date:"d M Y" }}</span>
+                        <span class="badge badge-{{ application.status|lower }}">{{ application.status }}</span>
+                    </div>
+                </article>
+            {% empty %}
+                <div class="empty-state">
+                    <h3>No applications yet</h3>
+                    <p>Find a job that fits you and apply in one click.</p>
+                    <a href="{% url 'recommend_jobs' %}" class="btn btn-primary">Browse Jobs</a>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

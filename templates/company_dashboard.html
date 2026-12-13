@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}Company Dashboard | JobMatch{% endblock %}
+
+{% block content %}
+<section class="page-wrap">
+    <div class="container">
+
+        <div class="dash-header">
+            <div>
+                <h1>{{ company.company_name }}</h1>
+                <p class="muted">
+                    {{ company.location }} &middot;
+                    <span class="badge badge-{{ company.status }}">{{ company.get_status_display }}</span>
+                </p>
+            </div>
+            <div class="dash-actions">
+                <a href="{% url 'company_profile' %}" class="btn btn-outline">Edit Profile</a>
+                {% if company.is_approved %}
+                    <a href="{% url 'company_post_job' %}" class="btn btn-primary">+ Post New Job</a>
+                {% else %}
+                    <span class="btn btn-primary disabled" aria-disabled="true">+ Post New Job</span>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if company.status == 'pending' %}
+            <div class="notice notice-pending" role="status">
+                <div>
+                    <strong>Your account is awaiting admin approval</strong>
+                    You can complete your company profile now. Posting, editing and deleting jobs unlocks as soon as an admin approves your company.
+                </div>
+            </div>
+        {% elif company.status == 'rejected' %}
+            <div class="notice notice-rejected" role="status">
+                <div>
+                    <strong>Your registration was not approved</strong>
+                    Please review your company details in your profile or contact the JobMatch admin team.
+                </div>
+            </div>
+        {% endif %}
+
+        <div class="dash-stats">
+            <div class="dash-stat"><strong>{{ total_jobs }}</strong><span>Jobs posted</span></div>
+            <div class="dash-stat"><strong>{{ total_applicants }}</strong><span>Total applicants</span></div>
+            <div class="dash-stat"><strong>{{ pending_reviews }}</strong><span>Awaiting review</span></div>
+        </div>
+
+        <div class="panel">
+            <h2 class="panel-title">Your job postings</h2>
+
+            {% if company_jobs %}
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Job</th>
+                                <th>Location</th>
+                                <th>Experience</th>
+                                <th>Applicants</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for job in company_jobs %}
+                                <tr>
+                                    <td data-label="Job">
+                                        <strong>{{ job.title }}</strong><br>
+                                        <span class="muted">{{ job.required_skills }}</span>
+                                    </td>
+                                    <td data-label="Location">{{ job.location }}</td>
+                                    <td data-label="Experience">{{ job.experience }} yr{{ job.experience|pluralize }}</td>
+                                    <td data-label="Applicants">
+                                        <a href="{% url 'company_job_applicants' job.id %}">{{ job.applicant_count }} applicant{{ job.applicant_count|pluralize }}</a>
+                                    </td>
+                                    <td data-label="Actions">
+                                        <div class="row-actions">
+                                            <a href="{% url 'company_job_applicants' job.id %}" class="btn btn-outline btn-sm">Applicants</a>
+                                            {% if company.is_approved %}
+                                                <a href="{% url 'company_edit_job' job.id %}" class="btn btn-outline btn-sm">Edit</a>
+                                                <form method="POST" action="{% url 'company_delete_job' job.id %}">
+                                                    {% csrf_token %}
+                                                    <button type="submit" class="btn btn-danger btn-sm"
+                                                            onclick="return confirm('Delete this job? Applications for it will also be removed.')">Delete</button>
+                                                </form>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-state flat">
+                    <h3>No jobs posted yet</h3>
+                    {% if company.is_approved %}
+                        <p>Post your first job to start receiving applications.</p>
+                        <a href="{% url 'company_post_job' %}" class="btn btn-primary">Post a Job</a>
+                    {% else %}
+                        <p>You will be able to post jobs once your company is approved.</p>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+
+    </div>
+</section>
+{% endblock %}

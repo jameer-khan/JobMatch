@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+
+{% block title %}{% if recommended_mode %}Recommended Jobs{% else %}JobMatch | Find Jobs That Match Your Skills{% endif %}{% endblock %}
+
+{% block content %}
+
+{% if recommended_mode %}
+
+<section class="hero hero-compact">
+    <div class="container">
+        <h1>Your Recommended Jobs</h1>
+        <p class="hero-description">Ranked by how well each role fits your skills, qualification and experience.</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+
+        <div class="job-search-section">
+            <form method="GET" action="{% url 'recommend_jobs' %}" class="job-search-form">
+                <input type="text" name="search" placeholder="Job title..." value="{{ search_query }}" aria-label="Job title">
+                <input type="text" name="location" placeholder="Location..." value="{{ location_filter }}" aria-label="Location">
+                <input type="text" name="qualification" placeholder="Qualification..." value="{{ qualification_filter }}" aria-label="Qualification">
+                <button type="submit" class="btn btn-primary">Search</button>
+                <a href="{% url 'recommend_jobs' %}" class="btn btn-outline">Clear</a>
+            </form>
+        </div>
+
+        <div class="section-heading">
+            <h2>{{ total_matches }} matching job{{ total_matches|pluralize }}</h2>
+        </div>
+
+        <div class="job-list">
+            {% for job in recommended_jobs %}
+                {% include "partials/job_card.html" %}
+            {% empty %}
+                <div class="empty-state">
+                    <h3>No matching jobs found</h3>
+                    <p>Try changing your filters, or add more skills to your profile.</p>
+                    <a href="{% url 'profile' %}" class="btn btn-primary">Update Profile</a>
+                </div>
+            {% endfor %}
+        </div>
+
+        {% if page_obj.has_other_pages %}
+            <nav class="pagination" aria-label="Pagination">
+                {% if page_obj.has_previous %}
+                    <a class="btn btn-outline btn-sm" href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">&larr; Previous</a>
+                {% endif %}
+                <span class="page-info">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                {% if page_obj.has_next %}
+                    <a class="btn btn-outline btn-sm" href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Next &rarr;</a>
+                {% endif %}
+            </nav>
+        {% endif %}
+    </div>
+</section>
+
+{% else %}
+
+<section class="hero">
+    <div class="container">
+        <p class="hero-tag">YOUR CAREER STARTS HERE</p>
+        <h1>Find the Right Job<br><span>For Your Skills</span></h1>
+        <p class="hero-description">JobMatch compares your skills, qualification and experience with every opening and shows the best matches first.</p>
+
+        <div class="hero-actions">
+            {% if user.is_authenticated %}
+                {% if user.company %}
+                    <a href="{% url 'company_dashboard' %}" class="btn btn-primary">Go to Company Dashboard</a>
+                {% else %}
+                    <a href="{% url 'recommend_jobs' %}" class="btn btn-primary">Find Recommended Jobs</a>
+                {% endif %}
+            {% else %}
+                <a href="{% url 'register' %}" class="btn btn-primary">Get Started</a>
+                <a href="{% url 'login' %}" class="btn btn-outline">Login</a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<section class="stats-strip">
+    <div class="container stats-grid">
+        <div class="stat-card"><strong>{{ stats.jobs }}</strong><span>Open positions</span></div>
+        <div class="stat-card"><strong>{{ stats.companies }}</strong><span>Verified companies</span></div>
+        <div class="stat-card"><strong>{{ stats.candidates }}</strong><span>Candidate profiles</span></div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="section-heading">
+            <h2>How JobMatch works</h2>
+            <p>Three simple steps from profile to offer.</p>
+        </div>
+        <div class="steps">
+            <div class="step"><div class="step-number">1</div><h3>Build your profile</h3><p>Add your skills, qualification and experience once.</p></div>
+            <div class="step"><div class="step-number">2</div><h3>Get matched</h3><p>Every job gets a match score so you can focus on the best fits.</p></div>
+            <div class="step"><div class="step-number">3</div><h3>Apply and track</h3><p>Apply in one click and follow your application status.</p></div>
+        </div>
+    </div>
+</section>
+
+<section class="section section-alt">
+    <div class="container">
+        <div class="section-heading row">
+            <div>
+                <h2>Latest jobs</h2>
+                <p>Freshly posted by verified companies.</p>
+            </div>
+            {% if user.is_authenticated and not user.company %}
+                <a href="{% url 'recommend_jobs' %}" class="btn btn-outline">See my recommendations</a>
+            {% endif %}
+        </div>
+
+        <div class="job-list">
+            {% for job in latest_jobs %}
+                {% include "partials/job_card.html" %}
+            {% empty %}
+                <div class="empty-state">
+                    <h3>No jobs posted yet</h3>
+                    <p>Check back soon - companies are joining every day.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+{% if not user.is_authenticated or not user.company %}
+<section class="section">
+    <div class="container">
+        <div class="cta-band">
+            <div>
+                <h2>Hiring? Reach skilled candidates.</h2>
+                <p>Register your company, get approved by our team and start posting jobs. Applicants are ranked by how well they match.</p>
+            </div>
+            <div class="cta-actions">
+                <a href="{% url 'company_register' %}" class="btn btn-light">Register Your Company</a>
+                <a href="{% url 'company_login' %}" class="btn btn-outline">Company Login</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{% endif %}
+
+{% endblock %}
