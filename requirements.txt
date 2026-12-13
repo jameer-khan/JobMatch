@@ -1,2 +1,6 @@
-Django>=5.2
+Django>=5.2,<6.0
 djangorestframework>=3.16
+gunicorn
+whitenoise
+dj-database-url
+psycopg[binary]
